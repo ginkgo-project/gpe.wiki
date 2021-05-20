@@ -13,23 +13,12 @@ class="smallcaps">[GPE](https://ginkgo-project.github.io/gpe/)</span> on
 interested in extending the capabilities of the web application, the
 source code is also available on GitHub[[3]] under the MIT license.
 
-<figure>
-<img src="./assets/img/data-select-pop-up.png" alt="The performance result selection pop-up dialog." id="fig:pop-up" /><figcaption>The performance result selection pop-up dialog.<span label="fig:pop-up"></span></figcaption>
-</figure>
-
-``` 
-        [{
-            "name": "A",
-            "file": "path/to/A.json"
-        }, {
-            "name": "B",
-            "file": "path/to/B.json"
-        }]
-```
 
 <figure>
-<img src="./assets/img/raw-data.png" alt="Raw performance results viewer." id="fig:raw-data" /><figcaption>Raw performance results viewer.<span label="fig:raw-data"></span></figcaption>
+<img src="./assets/img/data-select-pop-up.png" alt="The performance result selection pop-up dialog." id="fig:pop-up" />
+<figcaption>The performance result selection pop-up dialog.<span label="fig:pop-up"></span></figcaption>
 </figure>
+
 
 The web application is divided into three components, as shown in
 Figure <a href="#fig:web-app" data-reference-type="ref" data-reference="fig:web-app">[fig:web-app]</a>.
@@ -50,9 +39,20 @@ lists the names and locations of the performance results. For example,
 if a database contains two data files located at
 “`http://example.com/data/path/to/A.json`” and
 “`http://example.com/data/path/to/B.json`,” then a “`list.json`” file
-with content as shown in
-Figure <a href="#fig:example-list-json" data-reference-type="ref" data-reference="fig:example-list-json">[fig:example-list-json]</a>
+with content structured like the following
 has to be available at “`http://example.com/data/list.json`”.
+
+``` 
+        [{
+            "name": "A",
+            "file": "path/to/A.json"
+        }, {
+            "name": "B",
+            "file": "path/to/B.json"
+        }]
+```
+
+
 Afterwards, the “Performance root URL” in <span
 class="smallcaps">[GPE](https://ginkgo-project.github.io/gpe/)</span> is
 changed to `http://example.com/data`, and the application will retrieve
@@ -60,6 +60,14 @@ the data from the chosen location. Once the performance results are
 loaded, they can be viewed in the “Results” tab of the *data and plot
 viewer* (the blue box on the right-hand side in
 Figure <a href="#fig:web-app" data-reference-type="ref" data-reference="fig:web-app">[fig:web-app]</a>).
+
+
+<figure>
+<img src="./assets/img/raw-data.png" alt="Raw performance results viewer." id="fig:raw-data" />
+<figcaption>Raw performance results viewer.<span label="fig:raw-data"></span></figcaption>
+</figure>
+
+
 An example of raw data that is retrieved by <span
 class="smallcaps">[GPE](https://ginkgo-project.github.io/gpe/)</span> is
 shown in
@@ -68,18 +76,6 @@ All accessed result files are combined into one single JSON array of
 objects. Each object consist of properties such as the name and relative
 path to the result file, as well as its content.
 
-```
-        content.{
-            "sparsity": problem.(nonzeros / rows),
-            "performance": 2 * problem.nonzeros /
-                           spmv.csr.time
-        }
-```
-        
-
-<figure>
-<img src="./assets/img/transformed-data.png" alt="Transformed data viewer." id="fig:transformed-data" /><figcaption>Transformed data viewer.<span label="fig:transformed-data"></span></figcaption>
-</figure>
 
 Collecting useful insights from raw performance data is usually
 difficult, and distinct values need to be combined or aggregated before
@@ -100,12 +96,37 @@ data. However, by following the tree of properties
 matrix, the number of rows in a matrix, and the runtime of the CSR SpMV
 kernel can be derived. Since these are the only quantities needed to
 generate the comparison of interest, the transformation script editor
-can be used to write a suitable JSONata script[[5]]; see
-Figure <a href="#lst:sparsity-perf-script" data-reference-type="ref" data-reference="lst:sparsity-perf-script">[lst:sparsity-perf-script]</a>.
+can be used to write a suitable JSONata script[[5]] like so:
+
+```
+        content.{
+            "sparsity": problem.(nonzeros / rows),
+            "performance": 2 * problem.nonzeros /
+                           spmv.csr.time
+        }
+```
+      
+
 The script is in real-time applied to the input data, and the result is
 immediately available in the “Transformed” tab of the *data and plot
 viewer*, as shown on
 Figure <a href="#fig:transformed-data" data-reference-type="ref" data-reference="fig:transformed-data">[fig:transformed-data]</a>.
+
+<figure>
+<img src="./assets/img/transformed-data.png" alt="Transformed data viewer." id="fig:transformed-data" /><figcaption>Transformed data viewer.<span label="fig:transformed-data"></span></figcaption>
+</figure>
+
+
+
+The missing step is the visualization of the performance data.
+For that purpose, the data has to be transformed into a format that is
+readable for Chart.js, i.e. it has to be a Chart.js configuration object
+(as described in the Chart.js documentation[[6]]).
+Figure <a href="#lst:plot-script" data-reference-type="ref" data-reference="lst:plot-script">[lst:plot-script]</a>
+provides a minimal extension of the script to generate a Chart.js
+configuration object. The visualized data is then available in the
+“Plot” tab of the *data and plot viewer*; see
+Figure <a href="#fig:plot" data-reference-type="ref" data-reference="fig:plot">[fig:plot]</a>.
 
 ```
         ($transformed := content.{
@@ -127,19 +148,11 @@ Figure <a href="#fig:transformed-data" data-reference-type="ref" data-reference
         })
 ```
 
+
 <figure>
-<img src="./assets/img/plot.png" alt="Plot generated by the example script given in Figure [lst:plot-script]." id="fig:plot" /><figcaption>Plot generated by the example script given in Figure <a href="#lst:plot-script" data-reference-type="ref" data-reference="lst:plot-script">[lst:plot-script]</a>.<span label="fig:plot"></span></figcaption>
+<img src="./assets/img/plot.png" alt="Plot generated by the example script given in Figure [lst:plot-script]." id="fig:plot" /><figcaption>Plot generated by the example script given in Figure <a href="#lst:plot-script" data-reference-type="ref" data-reference="lst:plot-script">[lst:plot-script]</a>.<span label="fig:plot"></span></figcaption>
 </figure>
 
-The missing step is the visualization of the performance data.
-For that purpose, the data has to be transformed into a format that is
-readable for Chart.js, i.e. it has to be a Chart.js configuration object
-(as described in the Chart.js documentation[[6]]).
-Figure <a href="#lst:plot-script" data-reference-type="ref" data-reference="lst:plot-script">[lst:plot-script]</a>
-provides a minimal extension of the script to generate a Chart.js
-configuration object. The visualized data is then available in the
-“Plot” tab of the *data and plot viewer*; see
-Figure <a href="#fig:plot" data-reference-type="ref" data-reference="fig:plot">[fig:plot]</a>.
 
 For first-time users, or to get a quick glance of the library’s
 performance, we provide a set of predefined JSONata scripts which can be
@@ -149,6 +162,50 @@ menu of the transformation script editor. By default, the example
 scripts are retrieved from the <span class="smallcaps">Ginkgo</span>
 performance data repository. However, the script location can be
 modified in the same way like the dataset location.
+
+
+Examples
+========
+
+To conclude the presentation of <span
+class="smallcaps">[GPE](https://ginkgo-project.github.io/gpe/)</span>,
+we demonstrate its ability in analyzing performance data. The goal is
+not to analyze every aspect of the data in detail, but to show several
+(more complex) visualizations of a dataset, and the workflow to generate
+them. To that end, we look at the performance of <span
+class="smallcaps">Ginkgo</span>’s SpMV kernels on the entire Suite
+Sparse matrix collection . Even though the whole dataset contains
+results for various architectures, we exclusively focus on the
+performance of <span class="smallcaps">Ginkgo</span>’s CUDA executor on
+a K20Xm GPU. Thus, as a first step, the results are filtered to include
+only this architecture:
+
+```
+    $data := content[dataset.(
+      system = "K20Xm" and executor = "cuda")]
+```
+
+In the following visualization examples we particularly focus on how to
+realize the data transformations needed to extract interesting data. The
+specific visualization configurations to generate appealing plots
+(including the labeling of the axes, the color selection, etc.), are
+well-documented and easy to integrate . The full JSONata scripts used to
+generate the graphs in this section are available as templates in the
+example script selector of <span
+class="smallcaps">[GPE](https://ginkgo-project.github.io/gpe/)</span>.
+
+Fastest matrix format
+---------------------
+
+In a first example, we identify the “best” SpMV kernel by inspecting the
+number of problems for which that particular kernel is the fastest. To
+that end, we first extract the list of available kernels. Then, we split
+the list of matrices into sublists, where every sublist contains the
+matrices for which one of the kernels is the fastest. From this
+information, the numbers can be accumulated and arranged in a Chart.js
+configuration object. The JSONata script and the resulting plot are
+given in
+Figure <a href="#fig:best-format" data-reference-type="ref" data-reference="fig:best-format">[fig:best-format]</a>.
 
 <table>
 <tbody>
@@ -200,51 +257,6 @@ modified in the same way like the dataset location.
         }
 ```     
 
-<img src="./assets/img/nonzeros-performance2.png" alt="image" />
-
-Examples
-========
-
-To conclude the presentation of <span
-class="smallcaps">[GPE](https://ginkgo-project.github.io/gpe/)</span>,
-we demonstrate its ability in analyzing performance data. The goal is
-not to analyze every aspect of the data in detail, but to show several
-(more complex) visualizations of a dataset, and the workflow to generate
-them. To that end, we look at the performance of <span
-class="smallcaps">Ginkgo</span>’s SpMV kernels on the entire Suite
-Sparse matrix collection . Even though the whole dataset contains
-results for various architectures, we exclusively focus on the
-performance of <span class="smallcaps">Ginkgo</span>’s CUDA executor on
-a K20Xm GPU. Thus, as a first step, the results are filtered to include
-only this architecture:
-
-```
-    $data := content[dataset.(
-      system = "K20Xm" and executor = "cuda")]
-```
-
-In the following visualization examples we particularly focus on how to
-realize the data transformations needed to extract interesting data. The
-specific visualization configurations to generate appealing plots
-(including the labeling of the axes, the color selection, etc.), are
-well-documented and easy to integrate . The full JSONata scripts used to
-generate the graphs in this section are available as templates in the
-example script selector of <span
-class="smallcaps">[GPE](https://ginkgo-project.github.io/gpe/)</span>.
-
-Fastest matrix format
----------------------
-
-In a first example, we identify the “best” SpMV kernel by inspecting the
-number of problems for which that particular kernel is the fastest. To
-that end, we first extract the list of available kernels. Then, we split
-the list of matrices into sublists, where every sublist contains the
-matrices for which one of the kernels is the fastest. From this
-information, the numbers can be accumulated and arranged in a Chart.js
-configuration object. The JSONata script and the resulting plot are
-given in
-Figure <a href="#fig:best-format" data-reference-type="ref" data-reference="fig:best-format">[fig:best-format]</a>.
-
 A more detailed analysis
 ------------------------
 
@@ -259,6 +271,9 @@ the nonzero count. From the technical point of view, different SpMV
 kernels have to be identified in the set, and the relevant data has to
 be extracted from the dataset as shown on the left side in
 Figure <a href="#fig:nonzeros-performance" data-reference-type="ref" data-reference="fig:nonzeros-performance">[fig:nonzeros-performance]</a>.
+
+<img src="./assets/img/nonzeros-performance2.png" alt="image" />
+
 To distinguish the performance of the distinct SpMV kernels data in the
 scatter plot, we encode the kernels using different colors. This is
 realized via a script that defines a helper `$getColor` function which
@@ -274,36 +289,6 @@ and deactivated by clicking on the appropriate label in the legend. We
 note that this plot contains about 15,000 individual data points
 ( &gt; 3, 000 test matrices, 5 SpMV kernels), which makes the
 interactive analysis very resource-demanding.
-
-<table>
-<tbody>
-<tr class="odd">
-<td style="text-align: center;"><pre style="jsonata" data-gobble="4"><code>    $plot_data := $data[problem.nonzeros &gt; 100000].{
-      &quot;x&quot;: problem.row_distribution.(
-            $sqrt(variance) / median),
-      &quot;y&quot;: spmv.(csr.time / coo.time)
-    };
-    {
-      &quot;type&quot;: &quot;scatter&quot;,
-      &quot;data&quot;: { &quot;datasets&quot;: [{
-          &quot;label&quot;: &quot;COO is faster&quot;,
-          &quot;data&quot;: $plot_data[y &gt;= 1],
-          &quot;backgroundColor&quot;: &quot;hsl(0,40%,55%)&quot;
-        }, {
-          &quot;label&quot;: &quot;CSR is faster&quot;,
-          &quot;data&quot;: $plot_data[y &lt; 1],
-          &quot;backgroundColor&quot;: &quot;hsl(120,40%,55%)&quot;
-      }]},
-      &quot;options&quot;: { &quot;scales&quot;: {
-        &quot;xAxes&quot;: [{ &quot;type&quot;: &quot;logarithmic&quot; }],
-        &quot;yAxes&quot;: [{ &quot;type&quot;: &quot;logarithmic&quot; }]
-      }}
-    }
-    </code></pre></td>
-<td style="text-align: center;"><img src="./assets/img/coo-vs-csr.png" alt="image" /></td>
-</tr>
-</tbody>
-</table>
 
 Comparison of CSR and COO formats
 ---------------------------------
@@ -335,6 +320,39 @@ least 100, 000 nonzeros. The script for realizing the performance
 comparison and the resulting graph indicating the validity of the
 assumption are given in
 Figure <a href="#fig:csr-coo-speedup" data-reference-type="ref" data-reference="fig:csr-coo-speedup">[fig:csr-coo-speedup]</a>.
+
+
+
+<table>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><pre style="jsonata" data-gobble="4"><code>    $plot_data := $data[problem.nonzeros &gt; 100000].{
+      &quot;x&quot;: problem.row_distribution.(
+            $sqrt(variance) / median),
+      &quot;y&quot;: spmv.(csr.time / coo.time)
+    };
+    {
+      &quot;type&quot;: &quot;scatter&quot;,
+      &quot;data&quot;: { &quot;datasets&quot;: [{
+          &quot;label&quot;: &quot;COO is faster&quot;,
+          &quot;data&quot;: $plot_data[y &gt;= 1],
+          &quot;backgroundColor&quot;: &quot;hsl(0,40%,55%)&quot;
+        }, {
+          &quot;label&quot;: &quot;CSR is faster&quot;,
+          &quot;data&quot;: $plot_data[y &lt; 1],
+          &quot;backgroundColor&quot;: &quot;hsl(120,40%,55%)&quot;
+      }]},
+      &quot;options&quot;: { &quot;scales&quot;: {
+        &quot;xAxes&quot;: [{ &quot;type&quot;: &quot;logarithmic&quot; }],
+        &quot;yAxes&quot;: [{ &quot;type&quot;: &quot;logarithmic&quot; }]
+      }}
+    }
+    </code></pre></td>
+<td style="text-align: center;"><img src="./assets/img/coo-vs-csr.png" alt="image" /></td>
+</tr>
+</tbody>
+</table>
+
 
 [1]: The authors would like to thank the BSSw and the xSDK community
 efforts, in particular Mike Heroux and Lois Curfman McInnes, for
