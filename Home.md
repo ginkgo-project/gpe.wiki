@@ -96,7 +96,7 @@ data. However, by following the tree of properties
 matrix, the number of rows in a matrix, and the runtime of the CSR SpMV
 kernel can be derived. Since these are the only quantities needed to
 generate the comparison of interest, the transformation script editor
-can be used to write a suitable JSONata script[[5]] like so:
+can be used to write a suitable JSONata script [[5]] like so:
 
 ```
         content.{
@@ -364,7 +364,6 @@ promoting guidelines for a healthy software life cycle.
 
 [4]: [github.com/ginkgo-project/ginkgo-data](github.com/ginkgo-project/ginkgo-data)
 
-[5]: Full JSONata user guide describing the syntax in detail is available
-at <https://docs.jsonata.org>
+[5]: <https://docs.jsonata.org>
 
 [6]: <https://www.chartjs.org/docs/latest/getting-started/usage.html>
