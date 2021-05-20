@@ -42,7 +42,7 @@ if a database contains two data files located at
 with content structured like the following
 has to be available at “`http://example.com/data/list.json`”.
 
-``` 
+```json
         [{
             "name": "A",
             "file": "path/to/A.json"
@@ -98,7 +98,7 @@ kernel can be derived. Since these are the only quantities needed to
 generate the comparison of interest, the transformation script editor
 can be used to write a suitable JSONata script[[5]] like so:
 
-```
+```json
         content.{
             "sparsity": problem.(nonzeros / rows),
             "performance": 2 * problem.nonzeros /
@@ -128,7 +128,7 @@ configuration object. The visualized data is then available in the
 “Plot” tab of the *data and plot viewer*; see
 Figure <a href="#fig:plot" data-reference-type="ref" data-reference="fig:plot">[fig:plot]</a>.
 
-```
+```json
         ($transformed := content.{
           "sparsity": problem.(nonzeros / rows),
           "performance": 2*problem.nonzeros /
@@ -180,7 +180,7 @@ performance of <span class="smallcaps">Ginkgo</span>’s CUDA executor on
 a K20Xm GPU. Thus, as a first step, the results are filtered to include
 only this architecture:
 
-```
+```json
     $data := content[dataset.(
       system = "K20Xm" and executor = "cuda")]
 ```
@@ -230,7 +230,7 @@ Figure <a href="#fig:best-format" data-reference-type="ref" data-reference="fig
 </tbody>
 </table>
 
-```
+```json
         $getColor := function($n, $id) {
           "hsl(" & $floor(360 * $id / $n)
                  & ",40%,55%)"
